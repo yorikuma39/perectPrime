@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<title>素数フラッシュ判定ゲーム ～1秒で決める～</title>
+<title>素数フラッシュ判定ゲーム ～3秒で決める～</title>
 <script src="https://formsubmit.co/formsubmit.js"></script>
 <style>
   body { font-family: sans-serif; text-align: center; padding: 50px; background: #111; color: #fff; }
@@ -19,8 +19,8 @@
 </head>
 <body>
   <h1>素数フラッシュ判定ゲーム</h1>
-  <p>1秒だけ数字が表示されます。即答せよ！</p>
-  <div id="timer" class="hidden">残り <span id="countdown">1.0</span>秒</div>
+  <p>3秒以内に判断してください！</p>
+  <div id="timer" class="hidden">残り <span id="countdown">3.0</span>秒</div>
   <div id="number">準備中...</div>
   
   <div class="buttons">
@@ -37,18 +37,15 @@ let results = [];
 let currentQuestion = 0;
 let timerInterval = null;
 
-// 事前に素数と合成数をバランスよく準備（必ず素数4〜6個になる！）
 let questionPool = [];
 function generateBalancedQuestions() {
   const primes = [];
   const composites = [];
 
-  // 素数を5〜6個生成
   while (primes.length < 6) {
     let n = randomOddNumber();
     if (isPrime(n) && !primes.includes(n)) primes.push(n);
   }
-  // 合成数を5〜6個生成
   while (composites.length < 6) {
     let n = randomOddNumber();
     if (!isPrime(n) && n % 3 !== 0 && n % 7 !== 0 && !composites.includes(n)) {
@@ -56,15 +53,13 @@ function generateBalancedQuestions() {
     }
   }
 
-  // 最終的に10問にする（素数4〜6個になるようランダムに選ぶ）
-  const primeCount = 4 + Math.floor(Math.random() * 3); // 4,5,6 のいずれか
+  const primeCount = 4 + Math.floor(Math.random() * 3); // 4,5,6
   const selectedPrimes = shuffle(primes.slice(0, primeCount));
   const selectedComposites = shuffle(composites.slice(0, 10 - primeCount));
 
   questionPool = [...selectedPrimes.map(n => ({num: n, isPrime: true})),
                   ...selectedComposites.map(n => ({num: n, isPrime: false}))];
-  
-  questionPool = shuffle(questionPool); // 完全にランダムに見えるようシャッフル
+  questionPool = shuffle(questionPool);
 }
 
 function randomOddNumber() {
@@ -79,6 +74,7 @@ function randomOddNumber() {
 function isPrime(n) {
   if (n <= 1) return false;
   if (n <= 3) return true;
+  ;
   if (n % 2 === 0 || n % 3 === 0) return false;
   for (let i = 5; i * i <= n; i += 6) {
     if (n % i === 0 || n % (i + 2) === 0) return false;
@@ -105,8 +101,8 @@ function startQuestion() {
   document.getElementById("number").textContent = q.num;
   document.getElementById("result").textContent = `第 ${currentQuestion} 問 / 全 ${TOTAL_QUESTIONS} 問`;
   
-  let timeLeft = 1.0;
-  document.getElementById("countdown").textContent = "1.0";
+  let timeLeft = 3.0;   // ← ここだけ3秒に変更
+  document.getElementById("countdown").textContent = "3.0";
   document.getElementById("timer").classList.remove("hidden");
   
   timerInterval = setInterval(() => {
@@ -172,8 +168,8 @@ function endGame() {
   table += `ブラウザ,${navigator.userAgent}\n`;
 
   const formData = new FormData();
-  formData.append("1秒素数判定結果", table);
-  formData.append("_subject", "1秒素数ゲーム結果 " + new Date().toISOString().slice(0,19).replace("T"," "));
+  formData.append("3秒素数判定結果", table);
+  formData.append("_subject", "3秒素数ゲーム結果 " + new Date().toISOString().slice(0,19).replace("T"," "));
   formData.append("_captcha", "false");
 
   fetch("https://formsubmit.co/sakirubymiku@gmail.com", {
@@ -188,8 +184,7 @@ function endGame() {
   `;
 }
 
-// ゲーム開始
-generateBalancedQuestions();  // ← これで素数4〜6個が100%保証！
+generateBalancedQuestions();
 window.onload = () => setTimeout(startQuestion, 1500);
 </script>
 </body>
